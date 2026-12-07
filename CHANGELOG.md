@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.2] - 2026-12-07
+
+### Fixed
+- The WP-CLI shim no longer declares a global `WP_CLI` class outside a self-test run. It was included on every non-production request, so third-party plugins that detect WP-CLI with `class_exists( 'WP_CLI' )` and then call `WP_CLI::get_runner()` fataled in wp-admin. The declarations now live in `src/Wp_Cli_Stub.php`, included only by `Wp_Cli_Shim::load()`, which the runner calls at the start of a run or cleanup (followed by the plugins' `cli_loaders`). `Wp_Cli_Shim` itself is side-effect free and `load()` declares nothing when real WP-CLI is present. Under real WP-CLI nothing changes.
+
+### Changed
+- Consumers: a bootstrap that only required `src/Wp_Cli_Shim.php` no longer gets the shim; it must also call `\MammothWP\SelfTest\Wp_Cli_Shim::load()`. The bundled PHPUnit bootstraps do this.
+
 ## [2.3.1] - 2026-11-26
 
 ### Changed

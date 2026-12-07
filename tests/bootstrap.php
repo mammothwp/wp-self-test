@@ -9,6 +9,7 @@
 define('ABSPATH', sys_get_temp_dir() . '/');
 
 require dirname(__DIR__) . '/src/Wp_Cli_Shim.php';
+\MammothWP\SelfTest\Wp_Cli_Shim::load();
 require __DIR__ . '/wp-stubs.php';
 require dirname(__DIR__) . '/vendor/autoload.php';
 

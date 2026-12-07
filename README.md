@@ -156,10 +156,15 @@ context so cleanup can happen in a later request). Helpers: `rest()`,
 
 Cases call CLI command handlers in-process. In a real `wp` process that is
 WP-CLI itself; in PHPUnit, the dashboard and `bin/run.php` it is the shim
-in `src/Wp_Cli_Shim.php`, a minimal `WP_CLI` that records output and
-throws instead of exiting. Command classes that `return` early when
-`WP_CLI` is missing are declared again by the `cli_loaders` callables a
-plugin passes to `register()`; the runner calls them once before a run.
+declared by `src/Wp_Cli_Stub.php`, a minimal `WP_CLI` that records output
+and throws instead of exiting. Only `Wp_Cli_Shim::load()` includes it: the
+runner calls it when a run or cleanup starts (never over real WP-CLI), and a
+PHPUnit bootstrap must call `\MammothWP\SelfTest\Wp_Cli_Shim::load()` after
+requiring `src/Wp_Cli_Shim.php`. On ordinary requests no global `WP_CLI`
+class exists, so plugins that detect WP-CLI with `class_exists('WP_CLI')`
+are not misled. Command classes that `return` early when `WP_CLI` is
+missing are declared again by the `cli_loaders` callables a plugin passes
+to `register()`; the runner calls them once, right after loading the shim.
 
 ## Browser layer
 
